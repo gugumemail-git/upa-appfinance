@@ -1,4 +1,4 @@
-const CACHE_NAME = 'upa-finance-pwa-v1';
+const CACHE_NAME = 'upa-finance-pwa-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
