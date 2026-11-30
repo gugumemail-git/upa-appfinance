@@ -27,6 +27,26 @@ window.addEventListener('resize', () => {
 });
 
 // ==========================================
+// TOAST NOTIFICATION HELPER
+// ==========================================
+function showToast(message, isError = false) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all duration-300 pointer-events-auto ${
+        isError
+            ? 'bg-rose-600 text-white border border-rose-700'
+            : 'bg-emerald-800 text-white border border-emerald-700'
+    }`;
+    toast.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// ==========================================
 // FIREBASE CONFIGURATION
 // ==========================================
 const firebaseConfig = {
@@ -43,7 +63,7 @@ firebase.initializeApp(firebaseConfig);
 const firebaseAuth = firebase.auth();
 const firebaseDb = firebase.firestore();
 const cloudDocRef = firebaseDb.collection('upaFinance').doc('main');
-const FIREBASE_EDITOR_EMAIL = 'upafinance@gmail.com'; 
+const FIREBASE_EDITOR_EMAIL = 'upafinance@gmail.com';
 const LOCAL_STORE_KEY = 'UPA_3216M010_SHOPEE_SIDEBAR';
 
 let cloudUnsubscribe = null;
@@ -62,7 +82,9 @@ function isAuthorizedEditor(user) {
         account.email.trim().toLowerCase() === FIREBASE_EDITOR_EMAIL.trim().toLowerCase();
 }
 
-function isEditor() { return isAuthorizedEditor(firebaseAuth.currentUser); }
+function isEditor() {
+    return isAuthorizedEditor(firebaseAuth.currentUser);
+}
 
 function applyAuthUI() {
     const editor = isEditor();
@@ -82,11 +104,13 @@ function applyAuthUI() {
         if (editor) {
             label.textContent = 'Logout';
             btn.className = 'hidden md:flex bg-slate-700 hover:bg-slate-900 text-white text-xs px-4 py-2 rounded-xl font-bold transition items-center gap-1.5 shadow-sm shrink-0';
-            const ic = btn.querySelector('i'); if (ic) ic.className = 'fa-solid fa-right-from-bracket';
+            const ic = btn.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-right-from-bracket';
         } else {
             label.textContent = 'Login Editor';
             btn.className = 'hidden md:flex bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition items-center gap-1.5 shadow-sm shrink-0';
-            const ic = btn.querySelector('i'); if (ic) ic.className = 'fa-solid fa-right-to-bracket';
+            const ic = btn.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-right-to-bracket';
         }
     }
 
@@ -96,11 +120,13 @@ function applyAuthUI() {
         if (editor) {
             labelM.textContent = 'Keluar';
             btnM.className = 'md:hidden bg-slate-700 hover:bg-slate-900 active:scale-95 text-white text-xs px-3 h-9 rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm shrink-0';
-            const ic = btnM.querySelector('i'); if (ic) ic.className = 'fa-solid fa-right-from-bracket';
+            const ic = btnM.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-right-from-bracket';
         } else {
             labelM.textContent = 'Masuk';
             btnM.className = 'md:hidden bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs px-3 h-9 rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm shrink-0';
-            const ic = btnM.querySelector('i'); if (ic) ic.className = 'fa-solid fa-right-to-bracket';
+            const ic = btnM.querySelector('i');
+            if (ic) ic.className = 'fa-solid fa-right-to-bracket';
         }
     }
 }
@@ -279,12 +305,11 @@ function handleStatusPinjamanChange(status) {
 function switchTab(tab) {
     activeTab = tab;
 
-    // Update Sidebar Desktop
+    // Update Sidebar Desktop & Pop-up Menu Mobile
     ['iwb', 'ss', 'itb', 'kas', 'pinjaman', 'ceklis', 'bendahara', 'rekap'].forEach(t => {
         const navEl = document.getElementById(`nav-${t}`);
         if (navEl) navEl.className = "w-full py-3 px-3.5 rounded-lg transition flex items-center gap-3 text-emerald-100 hover:bg-emerald-700/50 font-bold";
-        
-        // Update Bottom Sheet Mobile
+
         const snavEl = document.getElementById(`snav-${t}`);
         if (snavEl) snavEl.classList.remove('active');
     });
@@ -295,7 +320,7 @@ function switchTab(tab) {
     const activeSnav = document.getElementById(`snav-${tab}`);
     if (activeSnav) activeSnav.classList.add('active');
 
-// Update 4 Item Bottom Bar Mobile (IWB, SS, ITB, Kas)
+    // Update 4 Item Bottom Bar Mobile (IWB, SS, ITB, Kas)
     ['iwb', 'ss', 'itb', 'kas'].forEach(t => {
         const bnavEl = document.getElementById(`bnav-${t}`);
         if (!bnavEl) return;
@@ -313,8 +338,6 @@ function switchTab(tab) {
             if (ind) { ind.classList.remove('bg-emerald-700'); ind.classList.add('bg-transparent'); }
         }
     });
-
-    // Sorot tombol bulat tengah jika tab yang aktif berasal dari pop-up
 
     closeMobileMenuSheet();
 
@@ -431,7 +454,7 @@ function navigatePeriod(step) {
 function loadData() {
     const saved = localStorage.getItem(LOCAL_STORE_KEY);
     if (saved) {
-        try { appStore = normalizeStore(JSON.parse(saved)); } 
+        try { appStore = normalizeStore(JSON.parse(saved)); }
         catch (e) { initDefaultStore(); }
     } else {
         initDefaultStore();
@@ -439,7 +462,7 @@ function loadData() {
 }
 
 function initDefaultStore() {
-    appStore = { 
+    appStore = {
         iwb: { "2026": DEFAULT_2026_IWB },
         ss: { "2026": DEFAULT_2026_SS },
         itb: { "2026": DEFAULT_2026_ITB },
@@ -452,14 +475,14 @@ function initDefaultStore() {
 }
 
 function saveToLocal() {
-    try { localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(appStore)); } catch(e) {}
+    try { localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(appStore)); } catch (e) {}
     scheduleCloudSave();
 }
 
 function normalizeStore(s) {
     const out = {};
     s = (s && typeof s === 'object') ? s : {};
-    
+
     const monthsMap = {
         "0": "Januari", "1": "Februari", "2": "Maret", "3": "April",
         "4": "Mei", "5": "Juni", "6": "Juli", "7": "Agustus",
@@ -481,11 +504,11 @@ function normalizeStore(s) {
             });
         });
     });
-    
+
     ['bendahara'].forEach(k => {
         out[k] = {};
         const b = (s[k] && typeof s[k] === 'object') ? s[k] : {};
-        Object.keys(b).forEach(y => { 
+        Object.keys(b).forEach(y => {
             const months = b[y] || {};
             out[k][y] = {};
             Object.keys(months).forEach(m => {
@@ -496,7 +519,7 @@ function normalizeStore(s) {
             });
         });
     });
-    
+
     if (!s.pinjaman) out.pinjaman = { "2026": DEFAULT_2026_PINJAMAN };
     return out;
 }
@@ -527,29 +550,29 @@ function scheduleCloudSave(force = false) {
 function startCloudSync() {
     if (!appInitialized) return;
     if (cloudUnsubscribe) { cloudUnsubscribe(); cloudUnsubscribe = null; }
-    
-    cloudSyncReady = false; 
-    
+
+    cloudSyncReady = false;
+
     cloudUnsubscribe = cloudDocRef.onSnapshot((snapshot) => {
         try {
             const docData = snapshot.exists ? snapshot.data() : null;
             const cloudStore = docData && docData.appStore;
-            
+
             if (cloudStore && typeof cloudStore === 'object' && !Array.isArray(cloudStore)) {
                 const normalized = normalizeStore(cloudStore);
                 const cloudSerialized = JSON.stringify(normalized);
                 const localSerialized = JSON.stringify(appStore);
                 lastCloudSerialized = cloudSerialized;
-                
+
                 if (cloudSerialized !== localSerialized) {
                     appStore = normalized;
                     try { localStorage.setItem(LOCAL_STORE_KEY, cloudSerialized); } catch (storageError) {}
-                    
+
                     if (activeTab === 'rekap') renderRekapTahunan();
                     else renderTable();
                 }
-                
-                cloudSyncReady = true; 
+
+                cloudSyncReady = true;
             } else {
                 cloudSyncReady = true;
                 lastCloudSerialized = '';
@@ -571,6 +594,7 @@ function generateAutoCeklis() {
     const iwbData = appStore.iwb[selectedTahun]?.[selectedBulan] || [];
     const ssData = appStore.ss[selectedTahun]?.[selectedBulan] || [];
     const itbData = appStore.itb[selectedTahun]?.[selectedBulan] || [];
+    const customCeklis = appStore.ceklis[selectedTahun]?.[selectedBulan] || [];
 
     return ANGGOTA_LIST.map(nama => {
         const iwbItem = iwbData.find(d => d.nama === nama);
@@ -582,12 +606,21 @@ function generateAutoCeklis() {
         const ssItem = ssData.find(d => d.nama === nama);
         const ssStatus = (ssItem && Number(ssItem.nominal) > 0) ? '✓' : '✗';
 
+        const customItem = customCeklis.find(c => c.nama === nama);
         let ket = "Belum lengkap";
-        if (iwbStatus === '✓' && itbStatus === '✓' && ssStatus === '✓') ket = "Lunas Semua";
-        else if (iwbStatus === '✓' && itbStatus === '✓') ket = "IWB & ITB Lunas";
-        else if (iwbStatus === '✓') ket = "Hanya IWB";
-        else if (itbStatus === '✓') ket = "Hanya ITB";
-        else if (ssStatus === '✓') ket = "Hanya SS";
+        if (customItem && customItem.ket) {
+            ket = customItem.ket;
+        } else if (iwbStatus === '✓' && itbStatus === '✓' && ssStatus === '✓') {
+            ket = "Lunas Semua";
+        } else if (iwbStatus === '✓' && itbStatus === '✓') {
+            ket = "IWB & ITB Lunas";
+        } else if (iwbStatus === '✓') {
+            ket = "Hanya IWB";
+        } else if (itbStatus === '✓') {
+            ket = "Hanya ITB";
+        } else if (ssStatus === '✓') {
+            ket = "Hanya SS";
+        }
 
         return { nama: nama, iwb: iwbStatus, itb: itbStatus, ss: ssStatus, ket: ket };
     });
@@ -600,7 +633,7 @@ function renderTable() {
     const thead = document.getElementById('tableHead');
     const tbody = document.getElementById('tableBody');
     const tfoot = document.getElementById('tableFoot');
-    
+
     let dataBulanIni = [];
     if (activeTab === 'ceklis') {
         dataBulanIni = generateAutoCeklis();
@@ -690,7 +723,7 @@ function renderTable() {
         tbody.innerHTML = dataBulanIni.map((item, idx) => {
             sumNom += (item.nominal || 0);
             sumSetor += (item.setor || 0);
-            
+
             const actionTd = editorMode ? `
                 <td class="px-2 py-2.5 text-center space-x-1 no-print editor-only">
                     <button onclick="openEditModal(${idx})" class="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded transition" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -734,7 +767,7 @@ function renderTable() {
 
         const currentMonthIdx = BULAN_LIST.indexOf(selectedBulan);
         const yearInt = parseInt(selectedTahun);
-        
+
         let saldoAwalBulanIni = 0;
         let prevBulanName = "";
 
@@ -759,7 +792,7 @@ function renderTable() {
             }
         } else {
             prevBulanName = BULAN_LIST[currentMonthIdx === 0 ? 11 : currentMonthIdx - 1];
-            saldoAwalBulanIni = 0; 
+            saldoAwalBulanIni = 0;
         }
 
         const autoRow = {
@@ -778,9 +811,9 @@ function renderTable() {
             const m = item.masuk || 0;
             const k = item.keluar || 0;
             totalMasuk += m; totalKeluar += k; runningSaldo += (m - k);
-            
+
             const isAuto = item.id === 'auto-kas';
-            const actionButtons = isAuto 
+            const actionButtons = isAuto
                 ? `<span class="text-[10px] text-slate-400 italic">Otomatis</span>`
                 : `<button onclick="openEditModal(${idx - 1})" class="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded transition" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
                    <button onclick="openDeleteModal(${idx - 1})" class="p-1.5 text-rose-600 hover:bg-rose-100 rounded transition" title="Hapus"><i class="fa-solid fa-trash"></i></button>`;
@@ -829,13 +862,13 @@ function renderTable() {
         tbody.innerHTML = dataBulanIni.map((item, idx) => {
             const nom = item.nominal || 0;
             const isLunas = item.status === "Lunas";
-            
+
             if (!isLunas) {
-                sumNom += nom; 
+                sumNom += nom;
             }
-            
+
             const colorNominal = isLunas ? 'text-slate-400' : 'text-emerald-700';
-            const badgeStatus = isLunas 
+            const badgeStatus = isLunas
                 ? `<span class="inline-block whitespace-nowrap bg-slate-100 text-slate-500 border border-slate-300 text-[10px] px-2.5 py-1 rounded-full font-bold">✓ Lunas</span>`
                 : `<span class="inline-block whitespace-nowrap bg-rose-100 text-rose-700 border border-rose-200 text-[10px] px-2.5 py-1 rounded-full font-bold">✗ Belum Lunas</span>`;
 
@@ -903,7 +936,7 @@ function renderTable() {
             </tr>`;
         }).join('');
 
-        tfoot.innerHTML = ''; 
+        tfoot.innerHTML = '';
 
     } else if (activeTab === 'bendahara') {
         thead.innerHTML = `
@@ -921,7 +954,7 @@ function renderTable() {
 
         const currentMonthIdx = BULAN_LIST.indexOf(selectedBulan);
         const yearInt = parseInt(selectedTahun);
-        
+
         let saldoAwalBulanIni = 0;
         let prevBulanName = "";
 
@@ -946,7 +979,7 @@ function renderTable() {
             }
         } else {
             prevBulanName = BULAN_LIST[currentMonthIdx === 0 ? 11 : currentMonthIdx - 1];
-            saldoAwalBulanIni = 0; 
+            saldoAwalBulanIni = 0;
         }
 
         const autoRow = {
@@ -966,9 +999,9 @@ function renderTable() {
             const m = item.masuk || 0;
             const k = item.keluar || 0;
             totalMasuk += m; totalKeluar += k; runningSaldo += (m - k);
-            
+
             const isAuto = item.id === 'auto-bendahara';
-            const actionButtons = isAuto 
+            const actionButtons = isAuto
                 ? `<span class="text-[10px] text-slate-400 italic">Otomatis</span>`
                 : `<button onclick="openEditModal(${idx - 1})" class="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded transition" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
                    <button onclick="openDeleteModal(${idx - 1})" class="p-1.5 text-rose-600 hover:bg-rose-100 rounded transition" title="Hapus"><i class="fa-solid fa-trash"></i></button>`;
@@ -1079,15 +1112,15 @@ function renderRekapTahunan() {
     </tr>`;
 
     if (typeof Chart === 'undefined') return;
-    
+
     if (chartTren) chartTren.destroy();
     if (chartProporsi) chartProporsi.destroy();
 
     const tbodyPiutang = document.getElementById('tbody-piutang-rekap');
     const tfootPiutang = document.getElementById('tfoot-piutang-rekap');
-    
+
     let listPiutang = [];
-    
+
     Object.keys(pinjamanData).forEach(bulan => {
         pinjamanData[bulan].forEach(item => {
             if (item.status === 'Belum') {
@@ -1104,7 +1137,7 @@ function renderRekapTahunan() {
         tbodyPiutang.innerHTML = listPiutang.map((item, idx) => {
             const nom = item.nominal || 0;
             totalPiutangAktif += nom;
-            
+
             return `
             <tr class="hover:bg-rose-50/50 transition">
                 <td class="px-4 py-2.5 text-center font-bold border-r border-slate-200">${idx + 1}</td>
@@ -1167,10 +1200,10 @@ function renderRekapTahunan() {
 // ==========================================
 function openAddModal() {
     if (!isEditor()) { showToast('Login dulu untuk menambah data.', true); openEditorLogin(); return; }
-    
+
     document.getElementById('editIndex').value = "-1";
     document.getElementById('dataForm').reset();
-    
+
     document.getElementById('form-iwb-fields').classList.add('hidden');
     document.getElementById('form-ssitb-fields').classList.add('hidden');
     document.getElementById('form-kas-fields').classList.add('hidden');
@@ -1179,7 +1212,8 @@ function openAddModal() {
     document.getElementById('form-ceklis-fields').classList.add('hidden');
     document.getElementById('form-nama-wrapper').classList.remove('hidden');
     document.getElementById('form-umum-fields').classList.remove('hidden');
-    
+    document.getElementById('form-tanggal-wrapper').classList.remove('hidden');
+
     document.getElementById('inputTotalIWB').removeAttribute('required');
     document.getElementById('inputNominal').removeAttribute('required');
 
@@ -1204,7 +1238,7 @@ function openAddModal() {
         document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Tambah Transaksi Kas`;
     } else if (activeTab === 'pinjaman') {
         document.getElementById('form-pinjaman-fields').classList.remove('hidden');
-        document.getElementById('form-umum-fields').classList.add('hidden');
+        document.getElementById('form-tanggal-wrapper').classList.add('hidden');
         document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Tambah Pinjaman`;
         handleStatusPinjamanChange('Belum');
     } else if (activeTab === 'bendahara') {
@@ -1212,7 +1246,7 @@ function openAddModal() {
         document.getElementById('form-nama-wrapper').classList.add('hidden');
         document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Tambah Catatan Bendahara`;
     }
-    
+
     document.getElementById('dataModal').classList.remove('hidden');
 }
 
@@ -1220,7 +1254,7 @@ function openEditModal(idx) {
     if (!isEditor()) { showToast('Login dulu untuk mengedit data.', true); return; }
     const dataBulanIni = appStore[activeTab][selectedTahun][selectedBulan];
     const item = dataBulanIni[idx];
-    
+
     document.getElementById('editIndex').value = idx;
     document.getElementById('inputKet').value = item.ket || '';
 
@@ -1229,8 +1263,10 @@ function openEditModal(idx) {
     document.getElementById('form-kas-fields').classList.add('hidden');
     document.getElementById('form-pinjaman-fields').classList.add('hidden');
     document.getElementById('form-bendahara-fields').classList.add('hidden');
+    document.getElementById('form-ceklis-fields').classList.add('hidden');
     document.getElementById('form-nama-wrapper').classList.remove('hidden');
     document.getElementById('form-umum-fields').classList.remove('hidden');
+    document.getElementById('form-tanggal-wrapper').classList.remove('hidden');
 
     if (activeTab === 'iwb') {
         document.getElementById('inputNama').value = item.nama;
@@ -1245,7 +1281,7 @@ function openEditModal(idx) {
         document.getElementById('inputNominal').value = fmt(item.nominal);
         document.getElementById('inputSetor').value = fmt(item.setor);
         document.getElementById('inputTanggal').value = item.tanggal || '';
-        
+
         if (activeTab === 'ss') {
             document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Sumbangan Sukarela`;
             document.getElementById('labelNominal').textContent = "Nominal Sumbangan (Rp)";
@@ -1262,7 +1298,7 @@ function openEditModal(idx) {
         document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Transaksi Kas`;
     } else if (activeTab === 'pinjaman') {
         document.getElementById('form-pinjaman-fields').classList.remove('hidden');
-        document.getElementById('form-umum-fields').classList.add('hidden');
+        document.getElementById('form-tanggal-wrapper').classList.add('hidden');
         document.getElementById('inputNama').value = item.nama;
         document.getElementById('inputNominalPinjam').value = fmt(item.nominal);
         document.getElementById('inputTglPinjam').value = item.tgl_pinjam || '';
@@ -1279,7 +1315,7 @@ function openEditModal(idx) {
         document.getElementById('inputTanggal').value = item.tanggal || '';
         document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Catatan Bendahara`;
     }
-    
+
     document.getElementById('dataModal').classList.remove('hidden');
 }
 
@@ -1287,9 +1323,11 @@ function openEditCeklisModal(idx) {
     if (!isEditor()) { showToast('Login dulu untuk mengedit data.', true); return; }
     const data = generateAutoCeklis();
     const item = data[idx];
-    
+
     document.getElementById('editIndex').value = idx;
     document.getElementById('inputKet').value = item.ket || '';
+    const inputCeklis = document.getElementById('inputKetCeklis');
+    if (inputCeklis) inputCeklis.value = item.ket || '';
 
     document.getElementById('form-iwb-fields').classList.add('hidden');
     document.getElementById('form-ssitb-fields').classList.add('hidden');
@@ -1308,15 +1346,15 @@ function deleteCeklisKeterangan(idx) {
     if (!isEditor()) { showToast('Login dulu untuk menghapus data.', true); return; }
     const data = generateAutoCeklis();
     const nama = data[idx].nama;
-    
+
     if (!appStore.ceklis[selectedTahun]) appStore.ceklis[selectedTahun] = {};
     if (!appStore.ceklis[selectedTahun][selectedBulan]) appStore.ceklis[selectedTahun][selectedBulan] = [];
-    
+
     const customData = appStore.ceklis[selectedTahun][selectedBulan];
     const existingIdx = customData.findIndex(x => x.nama === nama);
-    
+
     if (existingIdx !== -1) {
-        customData.splice(existingIdx, 1); 
+        customData.splice(existingIdx, 1);
         saveToLocal();
         renderTable();
     }
@@ -1344,17 +1382,19 @@ function saveData(e) {
     if (activeTab === 'ceklis') {
         const autoData = generateAutoCeklis();
         const nama = autoData[idx].nama;
+        const inputCeklis = document.getElementById('inputKetCeklis');
+        const ketCeklis = inputCeklis ? inputCeklis.value : ket;
 
         if (!appStore.ceklis[selectedTahun]) appStore.ceklis[selectedTahun] = {};
         if (!appStore.ceklis[selectedTahun][selectedBulan]) appStore.ceklis[selectedTahun][selectedBulan] = [];
-        
+
         const customData = appStore.ceklis[selectedTahun][selectedBulan];
         const existingIdx = customData.findIndex(x => x.nama === nama);
-        
+
         if (existingIdx !== -1) {
-            customData[existingIdx].ket = ket;
+            customData[existingIdx].ket = ketCeklis;
         } else {
-            customData.push({ nama: nama, ket: ket });
+            customData.push({ nama: nama, ket: ketCeklis });
         }
 
         saveToLocal();
@@ -1402,7 +1442,7 @@ function saveData(e) {
         const tgl_pinjam = document.getElementById('inputTglPinjam').value;
         const status = document.getElementById('inputStatusPinjam').value;
         const tgl_bayar = status === "Lunas" ? document.getElementById('inputTglBayar').value : "";
-        
+
         if (idx === -1) {
             dataBulanIni.push({ id: Date.now(), nama, nominal, tgl_pinjam, tgl_bayar, status, ket });
         } else {
@@ -1493,7 +1533,7 @@ function importDataJSON(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
         try {
             const imported = JSON.parse(e.target.result);
             if (imported && typeof imported === 'object' && Object.keys(imported).length > 0) {
@@ -1518,7 +1558,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadData();
     updatePeriodLabels();
     applyAuthUI();
-    switchTab('iwb'); 
+    switchTab('iwb');
     appInitialized = true;
     startCloudSync();
 });
@@ -1534,6 +1574,7 @@ firebaseAuth.onAuthStateChanged(async (user) => {
     applyAuthUI();
     if (appInitialized) startCloudSync();
 });
+
 // ==========================================
 // PWA SERVICE WORKER & INSTALL PROMPT
 // ==========================================
